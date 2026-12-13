@@ -18,6 +18,9 @@ importers:
       '@ai-sdk/react':
         specifier: ^2.0.64
         version: 2.0.64(react@19.2.0)(zod@4.1.12)
+      '@fontsource-variable/dm-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@neondatabase/serverless':
         specifier: ^1.0.2
         version: 1.0.2
@@ -607,6 +610,9 @@ packages:
 
   '@floating-ui/utils@0.2.10':
     resolution: {integrity: sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ==}
+
+  '@fontsource-variable/dm-sans@5.3.1':
+    resolution: {integrity: sha512-0BcrkzE8zG/6tShi1iXIZ2HXRflTtgtKICxRGOOls/+oxrOhDRbDGdmHvRIe4DY6XcDVP6fukIQJGBSmNEygeg==}
 
   '@hexagon/base64@1.1.28':
     resolution: {integrity: sha512-lhqDEAvWixy3bZ+UOYbPwUbBkwBq5C1LAJ/xPC8Oi+lL54oyakv/npbA0aU2hgCsx/1NUd4IBvV03+aUBWxerw==}
@@ -3333,6 +3339,8 @@ snapshots:
       react-dom: 19.2.0(react@19.2.0)
 
   '@floating-ui/utils@0.2.10': {}
+
+  '@fontsource-variable/dm-sans@5.3.1': {}
 
   '@hexagon/base64@1.1.28': {}
 

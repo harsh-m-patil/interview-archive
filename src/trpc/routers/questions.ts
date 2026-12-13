@@ -1,8 +1,12 @@
 import { TRPCError } from "@trpc/server";
-import { and, count, eq, type SQL, sql } from "drizzle-orm";
+import { and, count, eq, inArray, type SQL, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
-import { companiesTable, questionsTable } from "@/db/schema/questions";
+import {
+  companiesTable,
+  questionRolesTable,
+  questionsTable,
+} from "@/db/schema/questions";
 import { getQuestionsInputSchema, postQuestionSchema } from "@/lib/zod-schemas";
 import { baseProcedure, createTRPCRouter, privateProcedure } from "../init";
 
@@ -11,10 +15,21 @@ export const questionRouter = createTRPCRouter({
     const whereConditions: SQL<unknown>[] = [];
     if (input.search && input.search !== "") {
       whereConditions.push(
-        sql`to_tsvector('english', ${questionsTable.title}) @@ to_tsquery('english', ${input.search})`
+        sql`to_tsvector('english', ${questionsTable.title}) @@ plainto_tsquery('english', ${input.search})`
       );
     }
 
+    if (input.role) {
+      whereConditions.push(
+        inArray(
+          questionsTable.id,
+          db
+            .select({ id: questionRolesTable.questionId })
+            .from(questionRolesTable)
+            .where(eq(questionRolesTable.roleId, input.role))
+        )
+      );
+    }
     if (input.company) {
       whereConditions.push(eq(questionsTable.companyId, input.company));
     }

@@ -1,5 +1,5 @@
+import { notFound } from "next/navigation";
 import { Streamdown } from "streamdown";
-import { getQuestion } from "@/actions/questions";
 import { AiAnswer } from "@/components/custom/questions/answer/ai-answer";
 import Answers from "@/components/custom/questions/answer/answers";
 import { UserProfile } from "@/components/custom/user/profile";
@@ -15,11 +15,39 @@ type QuestionPageProps = {
 export default async function QuestionPage({ params }: QuestionPageProps) {
   const { questionId } = await params;
 
-  if (!questionId) {
-    return <div>400 Bad Request Please Provide a Question Id</div>;
+  if (!process.env.DATABASE_URL) {
+    const { previewQuestions } = await import("@/lib/community-preview");
+    const sample = previewQuestions.find((item) => item.id === questionId);
+    if (!sample) {
+      return notFound();
+    }
+    return (
+      <article className="rounded-xl border bg-card p-6 shadow-xs sm:p-9">
+        <Badge variant="secondary">
+          {sample.companyName ?? "Company unspecified"}
+        </Badge>
+        <h1 className="my-5 font-semibold text-3xl tracking-tight">
+          {sample.title}
+        </h1>
+        <UserProfile
+          className="border-0 px-0 text-muted-foreground text-sm"
+          userImage={sample.postedByImage}
+          userName={sample.postedBy}
+        />
+        <p className="my-6 whitespace-pre-line leading-relaxed">
+          {sample.description}
+        </p>
+        <a
+          className="font-semibold text-brand-ink underline"
+          href={`https://interview-archive.vercel.app/questions/${sample.id}`}
+        >
+          View discussion in the public archive
+        </a>
+      </article>
+    );
   }
 
-  // TODO: replace with a trpc api call reason: NO SEMANTIC HTTP STATUS CODES
+  const { getQuestion } = await import("@/actions/questions");
   const { data: question, reason } = await getQuestion(questionId);
 
   if (reason === "NOT_FOUND") {
@@ -39,19 +67,19 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
   }
 
   return (
-    <div className="py-4">
+    <div className="rounded-xl border bg-card px-2 py-6 shadow-sm sm:px-5">
       <div className="border-b pb-4">
         <div className="flex flex-col justify-between gap-4 px-4 py-2 md:flex-row md:items-center">
-          <h2 className="font-semibold text-xl md:text-2xl">
+          <h1 className="font-semibold text-3xl tracking-tight md:text-4xl">
             {question.title}
-          </h2>
+          </h1>
           <UserProfile
             userImage={question.userImage || "/placeholder.png"}
             userName={question.userName}
           />
         </div>
         <Badge className="mb-2 ml-4 rounded-full px-4 py-1" variant="secondary">
-          {question.company || "Unknown"}
+          {question.company || "Company unspecified"}
         </Badge>
       </div>
       <div className="mb-2 px-4 py-3">
@@ -61,8 +89,8 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
       </div>
       <Tabs className="ml-2" defaultValue="answers">
         <TabsList>
-          <TabsTrigger value="answers">Answers By Community</TabsTrigger>
-          <TabsTrigger value="ai-answer">AI Answer</TabsTrigger>
+          <TabsTrigger value="answers">Community answers</TabsTrigger>
+          <TabsTrigger value="ai-answer">AI answer</TabsTrigger>
         </TabsList>
         <TabsContent value="answers">
           <Answers question={question} />

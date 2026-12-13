@@ -1,7 +1,9 @@
+import { LoaderCircle } from "lucide-react";
 export function Loading() {
   return (
-    <div className="flex h-96 animate-pulse items-center justify-center text-2xl tracking-tighter md:text-4xl lg:text-5xl">
-      Loading ...
-    </div>
+    <output className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
+      <LoaderCircle className="animate-spin" size={18} />
+      Loading…
+    </output>
   );
 }

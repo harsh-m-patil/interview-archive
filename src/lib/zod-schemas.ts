@@ -9,11 +9,11 @@ export const postQuestionSchema = z.object({
   tags: z.array(z.string()),
 });
 
-const MAX_LENGTH = 30;
+const MAX_LENGTH = 200;
 const LIMIT = 30;
 
 export const getQuestionsInputSchema = z.object({
-  search: z.string().min(2).max(MAX_LENGTH).optional().nullable(),
+  search: z.string().min(1).max(MAX_LENGTH).optional().nullable(),
   role: z.string().optional().nullable(),
   company: z.string().optional().nullable(),
   page: z.number().min(1).optional().default(1),

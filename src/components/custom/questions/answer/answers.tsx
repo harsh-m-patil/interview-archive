@@ -50,14 +50,9 @@ export default function Answers({ question }: AnswersProp) {
     <>
       <div className="border-t px-4 py-3">
         <div className="flex items-center justify-between">
-          <h3 className="mr-2 font-semibold text-lg md:text-xl">
-            Answers By Community
-          </h3>
-          <Button
-            className="bg-emerald-500 hover:bg-emerald-600"
-            onClick={() => setVisible((prev) => !prev)}
-          >
-            Answer
+          <h3 className="mr-2 font-semibold text-lg md:text-xl">Discussion</h3>
+          <Button className="press" onClick={() => setVisible((prev) => !prev)}>
+            {visible ? "Cancel" : "Answer"}
           </Button>
         </div>
       </div>
@@ -65,7 +60,7 @@ export default function Answers({ question }: AnswersProp) {
         {visible && <AnswerForm questionId={question.id} />}
         {res.data.length === 0 ? (
           <div className="flex h-96 items-center justify-center text-emerald-400 text-xl tracking-tighter selection:bg-emerald-100 selection:text-emerald-700 md:text-3xl lg:text-4xl">
-            No answers yet maybe you can help
+            No answers yet. Share your approach.
           </div>
         ) : (
           <div className="flex flex-col gap-4">

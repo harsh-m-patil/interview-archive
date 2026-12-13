@@ -15,7 +15,9 @@ import {
 type Value = { id: string; name: string };
 type QuestionSelectProps = {
   title: string;
-  data:
+  options?: Value[];
+  label?: string;
+  data?:
     | {
         status: "success";
         message: string;
@@ -23,13 +25,20 @@ type QuestionSelectProps = {
       }
     | { status: "failed"; message: string }
     | undefined;
-  status: "pending" | "success" | "error";
+  status?: "pending" | "success" | "error";
 };
 
-export function QuestionsSelect({ title, data, status }: QuestionSelectProps) {
+export function QuestionsSelect({
+  title,
+  label = title,
+  data,
+  options,
+  status = "success",
+}: QuestionSelectProps) {
+  const [, setPage] = useQueryState("page");
   const [value, setValue] = useQueryState(title.toLowerCase());
 
-  let values: Value[] = [];
+  let values: Value[] = options ?? [];
 
   if (data && data.status === "success") {
     values = data.data;
@@ -40,16 +49,22 @@ export function QuestionsSelect({ title, data, status }: QuestionSelectProps) {
       <Select
         disabled={status !== "success"}
         name={title.toLowerCase()}
-        onValueChange={(val) => setValue(val === "all" ? null : val)}
+        onValueChange={(val) => {
+          setValue(val === "all" ? null : val);
+          setPage(null);
+        }}
         value={value || "all"}
       >
-        <SelectTrigger className="w-full sm:w-[180px]">
+        <SelectTrigger
+          aria-label={label}
+          className="w-full min-w-0 bg-card shadow-xs data-[size=default]:h-11 md:w-40"
+        >
           <SelectValue placeholder={`Select a ${title}`} />
         </SelectTrigger>
         <SelectContent className="w-full sm:max-w-xl">
           <SelectGroup>
             <SelectLabel>{title}</SelectLabel>
-            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="all">{label}</SelectItem>
             {values.map((v) => (
               <SelectItem key={v.id} value={v.id}>
                 {v.name}
@@ -58,10 +73,17 @@ export function QuestionsSelect({ title, data, status }: QuestionSelectProps) {
           </SelectGroup>
         </SelectContent>
       </Select>
-      {status === "error" ||
-        (data?.status === "failed" && (
+      {status === "error" ? (
+        <FieldError
+          errors={[
+            { message: `Could not load ${title.toLowerCase()} options.` },
+          ]}
+        />
+      ) : (
+        data?.status === "failed" && (
           <FieldError errors={[{ message: data.message }]} />
-        ))}
+        )
+      )}
     </>
   );
 }

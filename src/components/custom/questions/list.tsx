@@ -1,116 +1,133 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { Loading } from "@/components/custom/loading";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import { Button } from "@/components/ui/button";
 import { useDebouncedValue } from "@/hooks/useDebounce";
-import { cn } from "@/lib/utils";
+import type { PreviewQuestion } from "@/lib/community-preview";
 import { trpc } from "@/trpc/client";
-import { QuestionCard } from "./card";
+import { QuestionCard, type QuestionSummary } from "./card";
 
-export const QuestionsList = () => {
+const PAGE_SIZE = 9;
+const MAX_LIMIT = 30;
+const DEBOUNCE_TIME = 300;
+
+export function QuestionsList({ preview }: { preview?: PreviewQuestion[] }) {
   const [search] = useQueryState("search");
-  const [layout] = useQueryState("layout", { defaultValue: "grid" });
   const [company] = useQueryState("company");
   const [role] = useQueryState("role");
-  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-  // biome-ignore lint/style/noMagicNumbers: Not magic want a number divisible by 3
-  const [limit] = useQueryState("limit", parseAsInteger.withDefault(9));
-
-  const DEBOUNCE_TIME = 300;
-
+  const [pageParam, setPage] = useQueryState(
+    "page",
+    parseAsInteger.withDefault(1)
+  );
+  const [size] = useQueryState("limit", parseAsInteger.withDefault(PAGE_SIZE));
+  const [layout] = useQueryState("layout");
+  const page = Math.max(1, pageParam);
+  const limit = Math.min(MAX_LIMIT, Math.max(1, size));
   const debouncedSearch = useDebouncedValue(search, DEBOUNCE_TIME);
   const {
     data: api,
     isLoading,
-    error,
     isError,
-  } = trpc.questions.get.useQuery({
-    search: debouncedSearch,
-    company,
-    role,
-    page,
-    limit,
-  });
+    refetch,
+  } = trpc.questions.get.useQuery(
+    { search: debouncedSearch, company, role, page, limit },
+    { enabled: !preview }
+  );
 
-  if (isLoading) {
+  let results: { data: QuestionSummary[]; total: number } | undefined = api;
+  if (preview) {
+    const query = search?.trim().toLowerCase() ?? "";
+    const filtered = preview.filter(
+      (q) =>
+        (!company || company === q.companyName) &&
+        (!role || role === q.focus) &&
+        q.title.toLowerCase().includes(query)
+    );
+    results = {
+      total: filtered.length,
+      data: filtered.slice((page - 1) * limit, page * limit),
+    };
+  }
+  if (!preview && isLoading) {
     return <Loading />;
   }
-
-  if (isError) {
+  if (!results || (!preview && isError)) {
     return (
-      <div className="flex h-96 items-center justify-center text-5xl text-rose-300 tracking-tighter">
-        Error: {error.message}
+      <div className="py-16 text-center text-muted-foreground">
+        Could not load questions.{" "}
+        <Button onClick={() => refetch()} variant="link">
+          Try again
+        </Button>
+      </div>
+    );
+  }
+  if (!results.data.length) {
+    return (
+      <div className="py-16 text-center text-muted-foreground">
+        No questions found.{" "}
+        <Button asChild variant="link">
+          <Link href="/questions">Clear filters</Link>
+        </Button>
       </div>
     );
   }
 
-  if (!api || api.data.length === 0) {
-    return (
-      <div className="flex h-96 items-center justify-center text-5xl text-muted-foreground tracking-tighter">
-        No Question found
-      </div>
-    );
-  }
-
+  const pages = Math.ceil(results.total / limit);
+  const list = layout === "flex";
   return (
     <>
       <div
-        // TODO: Add animation for layout shifts using framer motion
-        className={cn(
-          "mt-6 grid gap-4",
-          layout === "flex"
-            ? "grid-cols-1"
-            : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-        )}
+        className={`grid gap-4 ${list ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"}`}
       >
-        {isLoading ? (
-          <div>Loading...</div>
-        ) : (
-          api.data.map((question) => (
-            <QuestionCard key={question.id} question={question} />
-          ))
+        {results.data.map((question) => (
+          <QuestionCard key={question.id} list={list} question={question} />
+        ))}
+      </div>
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+        <p aria-live="polite" className="text-muted-foreground text-sm">
+          {(page - 1) * limit + 1}–{(page - 1) * limit + results.data.length} of{" "}
+          {results.total} questions
+        </p>
+        {pages > 1 && (
+          <nav
+            aria-label="Pagination"
+            className="flex flex-wrap items-center gap-1"
+          >
+            <Button
+              aria-label="Previous page"
+              disabled={page === 1}
+              onClick={() => setPage(page - 1, { scroll: true })}
+              variant="ghost"
+            >
+              <ChevronLeft />
+              <span className="hidden sm:inline">Previous</span>
+            </Button>
+            {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+              <Button
+                aria-current={page === n ? "page" : undefined}
+                key={n}
+                onClick={() => setPage(n, { scroll: true })}
+                size="icon"
+                variant={page === n ? "default" : "ghost"}
+              >
+                {n}
+              </Button>
+            ))}
+            <Button
+              aria-label="Next page"
+              disabled={page === pages}
+              onClick={() => setPage(page + 1, { scroll: true })}
+              variant="ghost"
+            >
+              <span className="hidden sm:inline">Next</span>
+              <ChevronRight />
+            </Button>
+          </nav>
         )}
       </div>
-      <Pagination className="mt-6">
-        <PaginationContent>
-          <PaginationItem aria-disabled={page === 1}>
-            <PaginationPrevious
-              className={cn(page === 1 && "pointer-events-none opacity-50")}
-              onClick={() => setPage(page - 1)}
-            />
-          </PaginationItem>
-          {Array.from(
-            { length: Math.ceil(api.total / limit) },
-            (_, i) => i + 1
-          ).map((pageNum) => (
-            <PaginationItem key={pageNum}>
-              <PaginationLink
-                isActive={pageNum === page}
-                onClick={() => setPage(pageNum)}
-              >
-                {pageNum}
-              </PaginationLink>
-            </PaginationItem>
-          ))}
-          <PaginationItem aria-disabled={page >= Math.ceil(api.total / limit)}>
-            <PaginationNext
-              className={cn(
-                page >= Math.ceil(api.total / limit) &&
-                  "pointer-events-none opacity-50"
-              )}
-              onClick={() => setPage(page + 1)}
-            />
-          </PaginationItem>
-        </PaginationContent>
-      </Pagination>
     </>
   );
-};
+}

@@ -5,7 +5,11 @@ import { headers } from "next/headers";
 import type z from "zod";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
-import { companiesTable, questionsTable } from "@/db/schema/questions";
+import {
+  companiesTable,
+  questionRolesTable,
+  questionsTable,
+} from "@/db/schema/questions";
 import { auth } from "@/lib/auth";
 import type { postQuestionSchema } from "@/lib/zod-schemas";
 
@@ -44,44 +48,56 @@ export async function createQuestion(
   _: unknown,
   formData: FormData
 ): Promise<createQuestionResponse> {
+  const title = String(formData.get("title") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const company = String(formData.get("company") ?? "");
+  const role = String(formData.get("role") ?? "");
+  const prevState = { title, description, company, role };
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
+    const session = await auth.api.getSession({ headers: await headers() });
     if (!session) {
       return {
         status: "failed",
-        message: "Please log in",
+        message: "Please sign in to post.",
+        prevState,
+      };
+    }
+    if (!(title && description)) {
+      return {
+        status: "failed",
+        message: "Enter a question and its details.",
+        prevState,
       };
     }
 
-    const [question] = await db
-      .insert(questionsTable)
-      .values({
-        title: formData.get("title") as string,
-        description: formData.get("description") as string,
-        companyId: formData.get("company") as string,
-        postedBy: session?.session.userId,
-        isDeleted: false,
-      })
-      .returning({ id: questionsTable.id });
+    const id = crypto.randomUUID();
+    const insert = db.insert(questionsTable).values({
+      id,
+      title,
+      description,
+      companyId: company && company !== "all" ? company : null,
+      postedBy: session.session.userId,
+    });
+    if (role && role !== "all") {
+      await db.batch([
+        insert,
+        db.insert(questionRolesTable).values({ questionId: id, roleId: role }),
+      ]);
+    } else {
+      await insert;
+    }
 
     return {
       status: "success",
       message: "Question created successfully",
-      data: question,
+      data: { id },
     };
   } catch (error) {
     console.error(error);
     return {
       status: "failed",
       message: "Failed to create question",
-      prevState: {
-        title: formData.get("title") as string,
-        description: formData.get("description") as string,
-        company: formData.get("company") as string,
-        role: formData.get("role") as string,
-      },
+      prevState,
     };
   }
 }

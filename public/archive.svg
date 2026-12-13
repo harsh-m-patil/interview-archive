@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 450" fill="none" stroke="#181814" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <circle cx="2.5" cy="2.5" r="1.15" stroke="none" fill="#181814"/>
+    </pattern>
+    <pattern id="hatch" width="4" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M1 0v5" stroke-width="1.5"/>
+    </pattern>
+    <path id="star" d="M0 -20Q2 -2 17 0Q2 2 0 20Q-3 3 -17 0Q-2 -2 0 -20Z"/>
+  </defs>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .accents { color: #faf9f3; }
+    }
+  </style>
+  <!-- Loose ink marks -->
+  <g class="accents" stroke="currentColor">
+  <path d="M21 270c-21-63 94-44 66 5-18 31-64-24-5-63 23-15 40-13 68-17M432 274c85 8 127-59 84-85-26-16-54 20-26 32 35 15 61-43 45-81" stroke-width="2.4" stroke-dasharray="7 8"/>
+  <g fill="currentColor">
+    <use href="#star" transform="translate(78 143) rotate(8) scale(1.28)"/>
+    <use href="#star" transform="translate(368 38) scale(.78)"/>
+    <use href="#star" transform="translate(483 322) rotate(-10) scale(.98)"/>
+    <use href="#star" transform="translate(107 352) scale(.55)"/>
+    <circle cx="47" cy="170" r="1.6"/><circle cx="506" cy="293" r="1.6"/><circle cx="102" cy="109" r="1.6"/>
+  </g>
+  <path d="m129 76 -23 -9m37 -6 -17 -24m36 17 -3 -14" stroke-width="5"/>
+  </g>
+  <!-- Ground shadow -->
+  <path fill="url(#dots)" stroke="none" d="M58 386q0-28 236-34t221 24q-6 25-192 45T58 386"/>
+  <path fill="#181814" d="m148 370 148 57 161-55-176-37Z"/>
+  <!-- Box interior -->
+  <path fill="#fc692f" d="m120 203 127-49 209 42-144 65Z"/>
+  <path fill="#181814" d="m129 203 119-43 195 37-131 57Z"/>
+  <!-- Tabbed dividers -->
+  <path fill="#b6a0ef" d="m189 219 34-112q1-7 10-5l86 16 13-13q4-5 12-3l68 14q9 2 6 12l-4 14 16 5q6 2 4 10l-22 87Z"/>
+  <path fill="#fffdf2" d="m185 226 36-116 202 46-25 85Z"/>
+  <path fill="#fffdf2" d="m187 229 27-112 204 46-24 84Z"/>
+  <path fill="#ffce54" d="m183 229 15-89q1-6 8-5l35 5 8-15q3-5 9-4l61 10q7 1 7 7l1 16 74 14q7 1 6 10l-10 66Z"/>
+  <path d="m340 114 39 8m-42 -2 24 5" stroke-width="2"/>
+  <!-- Question card -->
+  <g transform="rotate(-12 252 154)">
+    <rect x="162" y="41" width="172" height="209" rx="10" fill="#181814"/>
+    <rect x="157" y="38" width="172" height="209" rx="10" fill="#fffdf5"/>
+    <path d="M173 55h21m-21 7h10" stroke-width="2.5"/>
+    <path fill="#181814" stroke="none" d="M205 101q2-33 40-33 35 0 35 29 0 16-17 27-10 6-10 15v3h-23v-6q0-15 15-25 11-7 11-14 0-10-12-10-13 0-15 14Z"/>
+    <circle cx="241" cy="161" r="11" fill="#181814"/>
+    <path d="M180 189h120m-120 12h84" stroke-width="4"/>
+  </g>
+  <!-- Front stack -->
+  <path fill="#fffdf5" d="m140 220 5-52q1-8 9-7l219 36q7 1 5 10l-5 43-56 24Z"/>
+  <path fill="#fffdf5" d="m134 218 5-43q0-7 8-5l220 37-4 39-53 26Z"/>
+  <path fill="#ffd158" d="m139 227-3-49q0-9 10-7l49 10q7 2 10 7l8 15 132 24q5 1 4 6l-3 32Z"/>
+  <path d="m149 183 40 8" stroke-width="2.5"/>
+  <!-- Folded orange card file -->
+  <path fill="#ff7138" d="m120 203 195 39 141-46-12 169q0 6-7 9l-136 49q-7 3-15 0l-138-42q-6-2-7-9Z"/>
+  <path fill="#ec5521" d="m315 242 141-46-12 169q0 6-7 9l-136 49q-5 2-10 1Z"/>
+  <path fill="url(#dots)" d="m315 242 141-46-12 169q0 6-7 9l-136 49q-5 2-10 1Z"/>
+  <path fill="url(#hatch)" stroke="none" d="m314 269 140-49-1 15-141 49Z"/>
+  <path fill="#181814" d="m124 226 186 38 141-49v11l-142 48-183-40Z"/>
+  <path fill="#ff804b" d="m115 202 198 40 147-48-2 24-148 50-192-41Z"/>
+  <path fill="#f65c24" d="m313 242 147-48-2 24-148 50Z"/>
+  <path d="m127 211 135 28m11 2 17 4" stroke="#ffbb87" stroke-width="3"/>
+  <path fill="#181814" d="m350 288 65-23q6-2 6 6l-1 9q0 7-7 10l-63 23q-6 2-6-6l1-11q0-6 5-8Z"/>
+  <path d="m350 296 65-24" stroke="#ff9756" stroke-width="2.5"/>
+  <!-- Label holder -->
+  <g transform="matrix(1 .248 .035 1 166 261)">
+    <rect x="3" y="4" width="101" height="57" fill="#181814" rx="4"/>
+    <rect width="101" height="57" fill="#fff8e7" rx="4"/>
+    <path d="M15 20h71M15 34h43" stroke-width="5"/>
+  </g>
+  <path d="m150 353 2 19 38 11m226-15 19-7 2-24" stroke-width="2.2"/>
+  <!-- Floating code bubble -->
+  <g transform="translate(420 42) rotate(13)">
+    <path fill="#181814" d="M6 32Q6 6 33 6h55q26 0 26 26v21q0 25-26 25H52L27 98l3-20Q6 76 6 54Z"/>
+    <path fill="#a3deba" d="M0 26Q0 0 27 0h55q26 0 26 26v21q0 25-26 25H46L21 92l3-20Q0 70 0 48Z"/>
+    <path d="m35 24-13 12 13 11m37-23 13 12-13 11M60 17 48 54" stroke-width="6"/>
+  </g>
+</svg>

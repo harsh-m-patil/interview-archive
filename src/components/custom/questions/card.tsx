@@ -1,63 +1,72 @@
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRight, Building2 } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import type { Question } from "@/db/schema/questions";
 
-type QuestionCardProps = {
-  question: Omit<
-    Question,
-    "isDeleted" | "companyId" | "updatedAt" | "createdAt"
-  > & {
-    createdAt: string;
-    postedByImage: string | null;
-    companyName: string | null;
-  };
+export type QuestionSummary = Pick<
+  Question,
+  "id" | "title" | "description" | "postedBy"
+> & {
+  companyName: string | null;
+  postedByImage: string | null;
 };
 
-export function QuestionCard({ question }: QuestionCardProps) {
+export function QuestionCard({
+  question,
+  list,
+}: {
+  question: QuestionSummary;
+  list: boolean;
+}) {
+  const { postedBy, postedByImage, companyName, title, description, id } =
+    question;
   return (
-    <Card className="group transition-transform duration-300 hover:scale-[102%]">
-      <CardHeader>
-        <h2 className="line-clamp-1 font-semibold text-lg transition-colors duration-300 group-hover:text-primary">
-          {question.title}
-        </h2>
-        <p className="mt-2 line-clamp-2 text-muted-foreground transition-colors duration-300 group-hover:text-foreground">
-          {question.description}
-        </p>
-      </CardHeader>
-      <CardContent>
-        <Badge>{question.companyName ?? "Not Available"}</Badge>
-        {/*<div className="flex items-center space-x-2">
-          {tags.map((tag) => (
-            <Badge key={tag.id}>{tag.name}</Badge>
-          ))}
-        </div>*/}
-      </CardContent>
-      <CardFooter className="flex items-center justify-between">
-        <div className="flex items-center space-x-2 rounded-md border px-4 py-2">
-          <Avatar>
-            <AvatarImage
-              alt="posted-by-image"
-              src={question.postedByImage || "/placeholder.png"}
-            />
-            <AvatarFallback>HP</AvatarFallback>
-          </Avatar>
-          <p className="text-muted-foreground text-sm">{question.postedBy}</p>
-        </div>
-        <Link href={`/questions/${question.id}`}>
-          <Button variant="secondary">
-            Details <ArrowRightIcon className="h-4 w-4" />
-          </Button>
-        </Link>
-      </CardFooter>
-    </Card>
+    <Link className="group min-w-0 rounded-xl" href={`/questions/${id}`}>
+      <Card
+        className={`h-full gap-4 py-5 shadow-xs transition-[box-shadow,border-color] group-hover:border-foreground/30 group-hover:shadow-md ${list ? "md:flex-row md:items-center" : ""}`}
+      >
+        <CardContent className="min-w-0 flex-1 px-5">
+          <Badge
+            className="mb-3 max-w-full gap-1.5 rounded-md bg-muted font-medium text-muted-foreground"
+            variant="secondary"
+          >
+            <Building2 />
+            <span className="truncate">
+              {companyName || "Company unspecified"}
+            </span>
+          </Badge>
+          <h2 className="mb-2 line-clamp-2 font-semibold text-[19px] leading-snug tracking-tight">
+            {title}
+          </h2>
+          <p className="line-clamp-2 text-[15px] text-muted-foreground leading-relaxed">
+            {description}
+          </p>
+        </CardContent>
+        <CardFooter
+          className={`min-w-0 justify-between gap-4 border-t px-5 pt-4 text-sm ${list ? "md:w-76 md:border-0 md:pt-0" : ""}`}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <Avatar className="size-7">
+              <AvatarImage
+                alt=""
+                referrerPolicy="no-referrer"
+                src={postedByImage ?? undefined}
+              />
+              <AvatarFallback className="bg-secondary font-semibold text-xs">
+                {postedBy?.charAt(0) || "?"}
+              </AvatarFallback>
+            </Avatar>
+            <span className="truncate text-muted-foreground">
+              {postedBy || "Deleted user"}
+            </span>
+          </span>
+          <span className="flex items-center gap-1.5 font-semibold text-brand-ink">
+            Details <ArrowRight size={15} />
+          </span>
+        </CardFooter>
+      </Card>
+    </Link>
   );
 }

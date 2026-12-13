@@ -1,5 +1,10 @@
+import { Suspense } from "react";
+import { Loading } from "@/components/custom/loading";
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-screen items-center justify-center">{children}</div>
+    <main className="flex min-h-[80svh] items-center justify-center px-5 py-12">
+      <Suspense fallback={<Loading />}>{children}</Suspense>
+    </main>
   );
 }

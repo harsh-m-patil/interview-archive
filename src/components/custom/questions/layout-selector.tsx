@@ -1,27 +1,31 @@
 "use client";
-
-import { Grid, Layers } from "lucide-react";
+import { Grid, List } from "lucide-react";
 import { useQueryState } from "nuqs";
 import { Button } from "@/components/ui/button";
 
 export function LayoutSelector() {
-  const [layout, setLayout] = useQueryState("layout");
-
+  const [layout, setLayout] = useQueryState("layout", { defaultValue: "grid" });
   return (
-    <div className="flex max-w-24 rounded-lg bg-primary/10 px-2 py-1">
+    <div className="flex rounded-lg border bg-card p-1 shadow-xs">
       <Button
-        className="transition-all duration-300"
+        aria-label="Grid view"
+        aria-pressed={layout === "grid"}
+        className="size-[34px]"
         onClick={() => setLayout("grid")}
+        size="icon"
         variant={layout === "grid" ? "secondary" : "ghost"}
       >
         <Grid />
       </Button>
       <Button
-        className="transition-all duration-300"
+        aria-label="List view"
+        aria-pressed={layout === "flex"}
+        className="size-[34px]"
         onClick={() => setLayout("flex")}
+        size="icon"
         variant={layout === "flex" ? "secondary" : "ghost"}
       >
-        <Layers />
+        <List />
       </Button>
     </div>
   );

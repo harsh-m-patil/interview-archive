@@ -41,9 +41,7 @@ export function AiAnswer({
     <>
       <div className="border-t px-4 py-3">
         <div className="flex items-center justify-between">
-          <h3 className="mr-2 font-semibold text-lg md:text-xl">
-            AI Generated Answer
-          </h3>
+          <h3 className="mr-2 font-semibold text-lg md:text-xl">AI answer</h3>
           <Button
             disabled={isLoading || Boolean(aiAnswer || completion)}
             onClick={handleClick}
@@ -63,7 +61,7 @@ export function AiAnswer({
           <Streamdown className="mt-3 max-w-5xl text-foreground/80">
             {completion
               ? completion
-              : "> Click the generate button and witness some ai magic"}
+              : "Generate a sample answer to compare with your own."}
           </Streamdown>
         )}
         {error && (

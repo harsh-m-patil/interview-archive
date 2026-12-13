@@ -1,33 +1,33 @@
 "use client";
 
 import { SearchIcon } from "lucide-react";
-import { useQueryState } from "nuqs";
-import type { ChangeEvent } from "react";
+import { parseAsString, useQueryStates } from "nuqs";
 import {
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-export function SearchInput() {
-  const [search, setSearch] = useQueryState("search");
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setSearch(e.target.value === "" ? null : e.target.value);
-  };
+export function SearchInput() {
+  const [{ search }, setSearch] = useQueryStates({
+    search: parseAsString,
+    page: parseAsString,
+  });
 
   return (
-    <InputGroup>
+    <InputGroup className="h-11 bg-card">
       <InputGroupInput
-        onChange={handleChange}
-        placeholder="Search..."
+        aria-label="Search questions"
+        maxLength={200}
+        onChange={(event) =>
+          setSearch({ search: event.target.value || null, page: null })
+        }
+        placeholder="Search questions…"
+        type="search"
         value={search || ""}
       />
       <InputGroupAddon>
         <SearchIcon />
-      </InputGroupAddon>
-      <InputGroupAddon align="inline-end">
-        <InputGroupButton>Search</InputGroupButton>
       </InputGroupAddon>
     </InputGroup>
   );
